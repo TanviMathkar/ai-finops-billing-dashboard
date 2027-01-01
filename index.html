@@ -23,3 +23,4 @@ function download(name,text,type){let a=document.createElement('a');a.href=URL.c
 $('exportCsv').onclick=()=>download('finops-report.csv','date,provider,service,resource,cost\n'+filtered().map(r=>[r.date,r.provider,r.service,r.resource,r.cost].join(',')).join('\n'),'text/csv');
 $('exportJson').onclick=()=>download('finops-report.json',JSON.stringify(filtered(),null,2),'application/json');
 $('theme').onclick=()=>document.body.classList.toggle('dark');render();</script><script src="analytics.js" data-site="Canops FinOps Billing Dashboard" data-accent="#ec4899" defer></script></body></html>
+<script src="https://tanvimathkar.github.io/tanvi-mathkar-portfolio/canops-fix.js"></script>
