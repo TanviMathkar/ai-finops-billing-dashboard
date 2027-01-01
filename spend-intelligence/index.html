@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canops AI Spend Intelligence — Tanvi Mathkar</title>
+<meta name="description" content="Canops AI Spend Intelligence: Google Sheets live billing source, spreadsheet import with column mapping, spend dashboard, anomalies, AI recommendations and export.">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:#f3f6ff;color:#17203a}
+a{color:#4f46e5}.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,#17113d,#312e81 55%,#0e7490);color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-size:30px;font-weight:900}.logo span{color:#fbbf24}.tag{opacity:.85;font-size:13px;line-height:1.5}
+nav a{display:block;color:#e0e7ff;text-decoration:none;padding:10px 12px;border-radius:10px;margin:4px 0}nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+main{padding:26px;max-width:1420px;width:100%;margin:auto}h1{font-size:clamp(28px,4vw,46px);margin:0}h2{margin:0 0 14px}h3{margin:18px 0 8px}
+.hero{background:linear-gradient(120deg,#4f46e5,#db2777 55%,#f59e0b);color:#fff;border-radius:22px;padding:26px;box-shadow:0 16px 40px rgba(79,70,229,.3)}
+.hero p{max-width:850px;line-height:1.6}.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:18px 0}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 6px 22px rgba(15,23,42,.06);margin:16px 0}
+.kpi{margin:0;border-top:6px solid #6366f1}.kpi:nth-child(2){border-color:#ec4899}.kpi:nth-child(3){border-color:#06b6d4}.kpi:nth-child(4){border-color:#f59e0b}.kpi:nth-child(5){border-color:#10b981}
+.kpi small{color:#64748b;text-transform:uppercase;letter-spacing:.06em}.kpi b{display:block;font-size:28px;margin:6px 0}.muted{color:#64748b;font-size:13px;line-height:1.55}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{font-size:13px;font-weight:650}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-top:5px;background:#fff;font:inherit}
+button,.btn{background:#4f46e5;color:#fff;border:0;border-radius:10px;padding:10px 15px;cursor:pointer;font-weight:700;display:inline-block;text-decoration:none;margin:4px 4px 4px 0}button:hover{background:#4338ca}.secondary{background:#e2e8f0;color:#17203a}.pink{background:#db2777}.teal{background:#0e7490}.amber{background:#d97706}button:disabled{opacity:.5;cursor:not-allowed}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.cols .card{margin:0}
+.barRow{display:grid;grid-template-columns:150px 1fr 95px;gap:9px;align-items:center;margin:9px 0;font-size:13px}.track{background:#e2e8f0;border-radius:99px;height:15px;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#eef2ff}.scroll{overflow:auto;max-height:460px}
+.pill{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px}.ok{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:800}ol,ul{line-height:1.65}.status{font-weight:700;margin:10px 0}.monthBars{display:flex;align-items:flex-end;gap:18px;height:230px;padding:18px 8px 0}.monthCol{flex:1;text-align:center;font-size:12px}.monthBar{margin:auto;width:min(76px,80%);border-radius:12px 12px 3px 3px;background:linear-gradient(180deg,#f59e0b,#db2777,#4f46e5);min-height:4px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}main{padding:16px}.barRow{grid-template-columns:105px 1fr 80px}}
+</style></head><body><div class="layout">
+<aside><div class="logo">Can<span>ops</span></div><p class="tag">AI Spend Intelligence<br>CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend.</p>
+<nav><a href="#overview">📊 Overview</a><a href="#daily">📈 Daily spend</a><a href="#breakdowns">🧩 Projects · SKUs · Regions</a><a href="#insights">🤖 Anomalies &amp; AI recommendations</a><a href="#explorer">🔎 Billing explorer</a><a href="#data">🗂️ Manage billing data</a><a href="../">↩ Canops FinOps Billing Dashboard</a></nav>
+<p class="tag" id="sideDataset">Sample dataset loaded</p></aside>
+<main>
+<section class="hero"><span class="pill">CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend · by Tanvi Mathkar</span><h1>Canops AI Spend Intelligence</h1>
+<p>Connect a live Google Sheets billing workbook, import CSV / Excel / JSON with column mapping, then explore total, monthly and daily spend by project, SKU and region — with anomaly detection, AI-style recommendations and export. No dancing people, just colourful charts.</p>
+<button onclick="document.getElementById('data').scrollIntoView({behavior:'smooth'})">Connect Google Sheets</button><button class="secondary" onclick="restoreSample()">Restore sample data</button></section>
+
+<section id="overview"><div class="grid kpis" id="kpis"></div>
+<div class="card"><h2>Filters</h2><div class="filters">
+<label>Search<input id="fSearch" placeholder="Project, SKU, region…"></label>
+<label>Project<select id="fProject"><option value="">All projects</option></select></label>
+<label>SKU<select id="fSku"><option value="">All SKUs</option></select></label>
+<label>Region<select id="fRegion"><option value="">All regions</option></select></label>
+<label>Month<select id="fMonth"><option value="">All months</option></select></label>
+<label>From<input id="fFrom" type="date"></label><label>To<input id="fTo" type="date"></label>
+<label>Monthly budget<input id="budget" type="number" min="0" placeholder="e.g. 2500"></label></div>
+<p class="muted" id="datasetInfo"></p><button onclick="exportCSV()">⬇ Export filtered CSV</button><button class="pink" onclick="exportJSON()">⬇ Export JSON</button><button class="secondary" onclick="clearFilters()">Clear filters</button></div>
+<div class="card"><h2>Monthly spend</h2><div class="monthBars" id="monthlyChart"></div><div class="scroll" id="monthlyTable"></div></div></section>
+
+<section id="daily" class="card"><h2>Daily spend trend</h2><div id="dailyChart"></div><p class="muted">Red dots mark statistical spike days (above mean + 1.5 standard deviations).</p></section>
+
+<section id="breakdowns"><div class="cols">
+<div class="card"><h2>By project</h2><div id="byProject"></div></div>
+<div class="card"><h2>By SKU / service</h2><div id="bySku"></div></div>
+<div class="card"><h2>By region</h2><div id="byRegion"></div></div></div></section>
+
+<section id="insights"><div class="cols">
+<div class="card"><h2>⚠ Anomalies</h2><div id="anomalies"></div></div>
+<div class="card"><h2>🤖 AI recommendations</h2><div id="recommendations"></div><p class="muted">Rule-based FinOps guidance generated in your browser from the current filtered dataset — review before acting.</p></div></div></section>
+
+<section id="explorer" class="card"><h2>Billing explorer</h2><p class="muted" id="explorerInfo"></p><div class="scroll" id="explorerTable"></div></section>
+
+<section id="data" class="card"><h2>🗂️ Manage billing data</h2>
+<h3>Google Sheets live source</h3>
+<p class="muted">Read-only connection using Google Identity Services + Sheets API. Monthly worksheets are auto-detected (for example <b>September 2026</b>, <b>2026-09</b>, <b>Sep-26</b>). Expected columns: <b>Project, SKU, Region, Net Cost, Currency, Usage Date</b> (common synonyms are recognised). The access token is kept <b>only in memory for this browser session</b> — it is never stored or sent anywhere except Google.</p>
+<div class="filters"><label>Google OAuth client ID<input id="gsClient" placeholder="1234567890-abc.apps.googleusercontent.com"></label>
+<label>Google Sheet URL or spreadsheet ID<input id="gsUrl" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+<label>Auto-refresh<select id="gsRefresh"><option value="0">Off</option><option value="60">Every 1 minute</option><option value="300">Every 5 minutes</option><option value="900">Every 15 minutes</option></select></label></div>
+<button class="teal" id="gsConnect" onclick="connectSheets()">Connect Google Sheets (read-only)</button>
+<button id="gsRefreshBtn" onclick="refreshSheets()" disabled>↻ Refresh now</button>
+<button class="secondary" id="gsDisconnect" onclick="disconnectSheets()" disabled>Disconnect</button>
+<p class="status" id="gsStatus">Not connected. Sample/imported data is shown until you connect.</p>
+<details><summary>Setup steps — create your Google OAuth client ID (one time)</summary><ol>
+<li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> and create/select a project.</li>
+<li>Enable <b>Google Sheets API</b> (APIs &amp; Services → Library).</li>
+<li>Configure the OAuth consent screen (External is fine for testing; add your Google account as a test user).</li>
+<li>APIs &amp; Services → Credentials → Create credentials → <b>OAuth client ID</b> → Web application.</li>
+<li>Add this exact site origin under <b>Authorised JavaScript origins</b>: <code>https://tanvimathkar.github.io</code></li>
+<li>Copy the client ID, paste it above with your workbook URL, then Connect and approve read-only access.</li></ol>
+<p class="muted">Workbook tip: one worksheet per month named e.g. “September 2026” with headers Project | SKU | Region | Net Cost | Currency | Usage Date.</p></details>
+
+<h3>Import spreadsheets / data files</h3>
+<p class="muted">CSV, Excel (.xlsx/.xls) or JSON. After choosing a file, check the column mapping and preview, choose merge or replace, then apply. Imported data is saved in this browser (localStorage).</p>
+<input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.json,text/csv,application/json">
+<div id="mapping" hidden><h3>Column mapping</h3><div class="filters" id="mappingFields"></div>
+<label style="display:block;margin:12px 0"><input type="radio" name="mode" value="replace" checked style="width:auto"> Replace current dataset</label>
+<label style="display:block;margin:12px 0"><input type="radio" name="mode" value="merge" style="width:auto"> Merge with current dataset</label>
+<div class="scroll" id="preview"></div><button class="pink" onclick="applyImport()">Apply import</button></div>
+<p class="status" id="importStatus"></p>
+<button class="secondary" onclick="downloadTemplate()">⬇ CSV template</button>
+<button class="secondary" onclick="restoreSample()">Restore sample dataset</button>
+<button class="amber" onclick="clearData()">Clear saved data</button>
+</section>
+<footer class="muted" style="margin:24px 0">About CANOPS: Cloud Analytics, Networking, Operations, Performance &amp; Spend. Canops AI Spend Intelligence · Original implementation by Tanvi Mathkar · <a href="../">Canops FinOps Billing Dashboard</a></footer>
+</main></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let records=[],sourceName='Sample dataset',pendingRows=[],pendingHeaders=[],gsToken=null,gsTimer=null,tokenClient=null;
+const FIELDS=[['project','Project'],['sku','SKU / Service'],['region','Region'],['cost','Net Cost'],['currency','Currency'],['date','Usage Date']];
+const SYN={project:['project','project name','project id','account','workspace'],sku:['sku','sku description','service','service description','product','meter'],region:['region','location','zone','datacenter','data center'],cost:['net cost','cost','amount','spend','total cost','charge','net amount','price'],currency:['currency','curr','currency code'],date:['usage date','date','day','usage start date','start date','month','billing month']};
+function money(n,c){try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:c||currency(),maximumFractionDigits:2}).format(n)}catch(e){return (c||currency())+' '+Number(n).toFixed(2)}}
+function currency(){const m={};records.forEach(r=>m[r.currency||'USD']=(m[r.currency||'USD']||0)+1);return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'USD'}
+function sample(){let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const P=[['ai-chatbot-prod',1.25],['vision-api',0.9],['data-pipeline',1.05],['finops-sandbox',0.35],['support-copilot',0.7]];
+const S=[['Vertex AI Prediction',95],['Gemini API Tokens',72],['Cloud Run CPU',44],['BigQuery Analysis',58],['Cloud Storage',16],['Compute Engine',66]];
+const R=['asia-south1','us-central1','europe-west2','asia-southeast1'];const out=[];
+[8,9,10,11].forEach((mo,mi)=>{for(let d=1;d<=28;d+=3){P.forEach(([p,pm])=>{S.forEach(([s,base],si)=>{if(rnd()<0.42)return;let spike=(mo===10&&d===16&&si<2)?3.4:1;let cost=+(base*pm*(0.65+rnd()*0.8)*(1+mi*0.14)*spike/3).toFixed(2);out.push({project:p,sku:s,region:R[Math.floor(rnd()*R.length)],cost,currency:'USD',date:'2026-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')})})})}});return out}
+function normalise(r){return{project:String(r.project||'Unknown project'),sku:String(r.sku||'Unknown SKU'),region:String(r.region||'global'),cost:parseFloat(String(r.cost??'').replace(/[^0-9.\-]/g,''))||0,currency:String(r.currency||'USD').toUpperCase().slice(0,3),date:parseDate(r.date)}}
+function parseDate(v){if(!v)return new Date().toISOString().slice(0,10);if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}let s=String(v).trim();let m=s.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/](\d{1,2}))?/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+(m[3]||'01').padStart(2,'0');m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');const d=new Date(s);return isNaN(d)?new Date().toISOString().slice(0,10):d.toISOString().slice(0,10)}
+function save(){try{localStorage.setItem('canopsSpendData',JSON.stringify(records));localStorage.setItem('canopsSpendSource',sourceName)}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('canopsSpendData')||'null');if(Array.isArray(d)&&d.length){records=d.map(normalise);sourceName=localStorage.getItem('canopsSpendSource')||'Saved dataset';return}}catch(e){}records=sample();sourceName='Sample dataset (Sep–Dec 2026)'}
+function uniq(k){return[...new Set(records.map(r=>r[k]))].sort()}
+function fillFilters(){[['fProject','project'],['fSku','sku'],['fRegion','region']].forEach(([id,k])=>{const cur=$(id).value;$(id).innerHTML='<option value="">All</option>'+uniq(k).map(v=>'<option>'+esc(v)+'</option>').join('');$(id).value=cur});
+const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort();const cur=$('fMonth').value;$('fMonth').innerHTML='<option value="">All months</option>'+months.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');$('fMonth').value=cur}
+function monthLabel(m){return new Date(m+'-02T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+function filtered(){const q=$('fSearch').value.toLowerCase();return records.filter(r=>(!$('fProject').value||r.project===$('fProject').value)&&(!$('fSku').value||r.sku===$('fSku').value)&&(!$('fRegion').value||r.region===$('fRegion').value)&&(!$('fMonth').value||r.date.startsWith($('fMonth').value))&&(!$('fFrom').value||r.date>=$('fFrom').value)&&(!$('fTo').value||r.date<=$('fTo').value)&&(!q||JSON.stringify(r).toLowerCase().includes(q)))}
+function group(rows,k){const m={};rows.forEach(r=>m[r[k]]=(m[r[k]]||0)+r.cost);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function bars(el,entries,total){$(el).innerHTML=entries.length?entries.slice(0,10).map(([k,v])=>'<div class="barRow"><span>'+esc(k)+'</span><div class="track"><div class="fill" style="width:'+Math.max(2,v/entries[0][1]*100)+'%">'+'</div></div><b>'+money(v)+'</b></div><div class="muted" style="margin:-4px 0 6px 159px">'+(total?(v/total*100).toFixed(1):0)+'% of filtered spend</div>').join(''):'<p class="muted">No data.</p>'}
+function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function render(){fillFilters();const rows=filtered(),total=rows.reduce((a,r)=>a+r.cost,0),days=new Set(rows.map(r=>r.date)).size||1;
+const monthly=group(rows.map(r=>({...r,month:r.date.slice(0,7)})),'month').sort((a,b)=>a[0].localeCompare(b[0]));
+const latest=monthly[monthly.length-1]||['—',0],prev=monthly[monthly.length-2];const mom=prev&&prev[1]?((latest[1]-prev[1])/prev[1]*100):0;
+const forecast=latest[1]*(1+Math.max(-0.2,Math.min(0.5,mom/100)));
+$('kpis').innerHTML=[['Total spend',money(total),rows.length+' filtered records'],['Average daily',money(total/days),days+' active days'],['Latest month',money(latest[1]),latest[0]==='—'?'':monthLabel(latest[0])+' · '+(mom>=0?'+':'')+mom.toFixed(1)+'% MoM'],['Next-month forecast',money(forecast),'Based on latest month + trend'],['Projects / SKUs',uniq('project').length+' / '+uniq('sku').length,uniq('region').length+' regions · '+currency()]].map(x=>'<div class="card kpi"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b><span class="muted">'+esc(x[2])+'</span></div>').join('');
+$('datasetInfo').textContent='Current dataset: '+sourceName+' · '+records.length+' records · '+([...new Set(records.map(r=>r.date.slice(0,7)))].sort().map(monthLabel).join(', ')||'no dates');
+$('sideDataset').textContent=sourceName+' · '+records.length+' records';
+const maxM=Math.max(...monthly.map(x=>x[1]),1);$('monthlyChart').innerHTML=monthly.map(([m,v])=>'<div class="monthCol"><b>'+money(v)+'</b><div class="monthBar" style="height:'+Math.max(5,v/maxM*165)+'px"></div><div>'+monthLabel(m)+'</div></div>').join('')||'<p class="muted">No monthly data.</p>';
+$('monthlyTable').innerHTML=table(['Month','Spend','Share'],monthly.map(([m,v])=>[monthLabel(m),money(v),(total?v/total*100:0).toFixed(1)+'%']));
+const daily=group(rows,'date').sort((a,b)=>a[0].localeCompare(b[0]));const vals=daily.map(x=>x[1]);const mean=vals.reduce((a,b)=>a+b,0)/(vals.length||1);const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(vals.length||1));const threshold=mean+1.5*sd;
+if(daily.length){const W=1100,H=280,P=36,mx=Math.max(...vals,1);const pts=daily.map((x,i)=>[P+i*(W-2*P)/Math.max(1,daily.length-1),H-P-x[1]/mx*(H-2*P)]);
+$('dailyChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Daily spend chart"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><polyline fill="none" stroke="url(#g)" stroke-width="4" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>'+pts.map((p,i)=>daily[i][1]>threshold?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#dc2626"><title>'+daily[i][0]+': '+money(daily[i][1])+'</title></circle>':'').join('')+'<text x="'+P+'" y="20">Peak '+money(mx)+'</text><text x="'+P+'" y="'+(H-8)+'">'+daily[0][0]+'</text><text x="'+(W-130)+'" y="'+(H-8)+'">'+daily[daily.length-1][0]+'</text></svg>'}else $('dailyChart').innerHTML='<p class="muted">No daily data.</p>';
+bars('byProject',group(rows,'project'),total);bars('bySku',group(rows,'sku'),total);bars('byRegion',group(rows,'region'),total);
+const spikes=daily.filter(x=>x[1]>threshold).sort((a,b)=>b[1]-a[1]);
+$('anomalies').innerHTML=(spikes.length?'<ul>'+spikes.slice(0,8).map(([d,v])=>'<li><b>'+d+'</b> — '+money(v)+' ('+(mean?(v/mean).toFixed(1):'—')+'× the daily average)</li>').join('')+'</ul>':'<p class="ok">No statistical spike days in the current filter.</p>')+(Math.abs(mom)>15?'<p class="warn">Latest month changed <b>'+(mom>=0?'+':'')+mom.toFixed(1)+'%</b> versus the previous month.</p>':'');
+const recs=[];const topP=group(rows,'project')[0],topS=group(rows,'sku')[0],topR=group(rows,'region')[0];const budget=parseFloat($('budget').value)||0;
+if(topP)recs.push('Focus first on <b>'+esc(topP[0])+'</b> ('+(total?topP[1]/total*100:0).toFixed(0)+'% of spend): set a project budget alert and review its largest SKUs weekly.');
+if(topS)recs.push('Optimise <b>'+esc(topS[0])+'</b>: check committed-use / sustained-use discounts, right-sizing, idle resources and cheaper tiers or regions.');
+if(topR)recs.push('<b>'+esc(topR[0])+'</b> carries '+(total?topR[1]/total*100:0).toFixed(0)+'% of spend — compare regional pricing and data-transfer costs before expanding there.');
+if(spikes.length)recs.push('Investigate the '+spikes.length+' spike day(s) above — correlate with deployments, batch jobs, retries or traffic events, then add daily anomaly alerts.');
+if(mom>10)recs.push('Spend is growing '+mom.toFixed(1)+'% month-on-month; forecast is '+money(forecast)+' next month. Freeze non-production scale-up until drivers are explained.');
+if(budget&&latest[1]>budget)recs.push('⚠ Latest month '+money(latest[1])+' exceeds your '+money(budget)+' budget by '+money(latest[1]-budget)+'.');
+else if(budget)recs.push('Latest month is within your '+money(budget)+' budget, with '+money(Math.max(0,budget-latest[1]))+' headroom.');
+recs.push('Tag every resource with owner, environment and cost centre, and delete unattached disks, old snapshots and idle endpoints.');
+$('recommendations').innerHTML='<ul>'+recs.map(r=>'<li>'+r+'</li>').join('')+'</ul>';
+const sorted=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.cost-a.cost);
+$('explorerInfo').textContent='Showing '+Math.min(100,sorted.length)+' of '+sorted.length+' filtered records (newest first).';
+$('explorerTable').innerHTML=table(['Usage date','Project','SKU','Region','Net cost','Currency'],sorted.slice(0,100).map(r=>[r.date,r.project,r.sku,r.region,money(r.cost,r.currency),r.currency]))}
+function clearFilters(){['fSearch','fProject','fSku','fRegion','fMonth','fFrom','fTo'].forEach(id=>$(id).value='');render()}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function exportCSV(){const rows=filtered();download('canops-spend.csv','Project,SKU,Region,Net Cost,Currency,Usage Date\n'+rows.map(r=>[r.project,r.sku,r.region,r.cost,r.currency,r.date].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+function exportJSON(){download('canops-spend.json',JSON.stringify(filtered(),null,2),'application/json')}
+function downloadTemplate(){download('canops-billing-template.csv','Project,SKU,Region,Net Cost,Currency,Usage Date\nai-chatbot-prod,Gemini API Tokens,asia-south1,125.50,USD,2026-09-01\n','text/csv')}
+function restoreSample(){records=sample();sourceName='Sample dataset (Sep–Dec 2026)';save();clearFilters();$('importStatus').textContent='Sample dataset restored.'}
+function clearData(){localStorage.removeItem('canopsSpendData');localStorage.removeItem('canopsSpendSource');restoreSample()}
+/* Import + mapping */
+function guess(headers,field){const norm=s=>String(s).toLowerCase().trim();return headers.find(h=>SYN[field].includes(norm(h)))||headers.find(h=>SYN[field].some(s=>norm(h).includes(s)))||''}
+function showMapping(){const el=$('mapping');el.hidden=false;$('mappingFields').innerHTML=FIELDS.map(([k,label])=>'<label>'+label+'<select id="map-'+k+'"><option value="">— not mapped —</option>'+pendingHeaders.map(h=>'<option '+(guess(pendingHeaders,k)===h?'selected':'')+'>'+esc(h)+'</option>').join('')+'</select></label>').join('');
+$('preview').innerHTML='<h3>Preview (first 8 of '+pendingRows.length+' rows)</h3>'+table(pendingHeaders,pendingRows.slice(0,8).map(r=>pendingHeaders.map(h=>r[h]??'')))}
+function parseCSV(text){const rows=[];let row=[],cell='',q=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&n==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}if(cell||row.length){row.push(cell);rows.push(row)}const clean=rows.filter(r=>r.some(c=>String(c).trim()));const heads=clean[0].map((h,i)=>String(h).trim()||'Column '+(i+1));return{headers:heads,rows:clean.slice(1).map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??''])))}}}
+$('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('importStatus').textContent='Reading '+f.name+'…';try{
+if(/\.json$/i.test(f.name)){const j=JSON.parse(await f.text());pendingRows=Array.isArray(j)?j:(j.records||j.data||[]);pendingHeaders=[...new Set(pendingRows.flatMap(r=>Object.keys(r))) ]}
+else if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw new Error('Excel library still loading — try again in a few seconds, or save as CSV.');const wb=XLSX.read(await f.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];pendingRows=XLSX.utils.sheet_to_json(ws,{defval:''});pendingHeaders=[...new Set(pendingRows.flatMap(r=>Object.keys(r)))]}
+else{const p=parseCSV(await f.text());pendingRows=p.rows;pendingHeaders=p.headers}
+if(!pendingRows.length)throw new Error('No data rows found.');showMapping();$('importStatus').textContent=f.name+': '+pendingRows.length+' rows ready. Check mapping, then Apply import.'}catch(err){$('importStatus').textContent='Import error: '+err.message}});
+function applyImport(){const map={};FIELDS.forEach(([k])=>map[k]=$('map-'+k).value);if(!map.cost){alert('Please map the Net Cost column.');return}
+const imported=pendingRows.map(r=>normalise(Object.fromEntries(FIELDS.map(([k])=>[k,map[k]?r[map[k]]:''])))).filter(r=>r.cost!==0||r.project);
+const mode=document.querySelector('input[name=mode]:checked').value;records=mode==='merge'?records.concat(imported):imported;sourceName=(mode==='merge'?'Merged import':'Imported file')+' · '+new Date().toLocaleString('en-GB');save();clearFilters();$('importStatus').textContent='✅ Imported '+imported.length+' records ('+mode+'). Current dataset: '+records.length+' records.'}
+/* Google Sheets */
+function sheetId(v){const m=String(v).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);return m?m[1]:String(v).trim()}
+function monthlySheet(name){return/(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[^0-9]*\d{2,4}/i.test(name)||/^\d{4}[-_\/]\d{1,2}$/.test(name.trim())||/^\d{1,2}[-_\/]\d{4}$/.test(name.trim())}
+function sheetMonthDate(name){const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};let m=name.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[^0-9]*(\d{2,4})/);if(m){let y=+m[2];if(y<100)y+=2000;return y+'-'+String(months[m[1]]+1).padStart(2,'0')+'-01'}m=name.match(/(\d{4})[-_\/](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-01';m=name.match(/(\d{1,2})[-_\/](\d{4})/);if(m)return m[2]+'-'+m[1].padStart(2,'0')+'-01';return new Date().toISOString().slice(0,10)}
+async function gsFetch(path){const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+path,{headers:{Authorization:'Bearer '+gsToken}});if(!r.ok)throw new Error('Sheets API '+r.status+': '+(await r.text()).slice(0,220));return r.json()}
+async function loadSheets(){const id=sheetId($('gsUrl').value);if(!id)throw new Error('Paste a Google Sheet URL or spreadsheet ID.');$('gsStatus').textContent='Loading workbook…';
+const meta=await gsFetch(id+'?fields=properties.title,sheets.properties.title');const titles=(meta.sheets||[]).map(s=>s.properties.title);const monthly=titles.filter(monthlySheet);const use=monthly.length?monthly:titles;
+let all=[];for(const title of use){const data=await gsFetch(id+'/values/'+encodeURIComponent("'"+title.replace(/'/g,"''")+"'"));const values=data.values||[];if(values.length<2)continue;const heads=values[0].map(h=>String(h).trim());const map={};FIELDS.forEach(([k])=>map[k]=guess(heads,k));
+values.slice(1).forEach(row=>{const obj={};heads.forEach((h,i)=>obj[h]=row[i]??'');const rec=normalise(Object.fromEntries(FIELDS.map(([k])=>[k,map[k]?obj[map[k]]:(k==='date'?sheetMonthDate(title):'')])));if(rec.cost||obj[map.project])all.push(rec)})}
+if(!all.length)throw new Error('No billing rows found. Check headers: Project, SKU, Region, Net Cost, Currency, Usage Date.');
+records=all;sourceName='Google Sheets live · '+(meta.properties?.title||id)+' · '+use.join(', ');clearFilters();
+$('gsStatus').textContent='✅ Connected read-only: '+all.length+' records from '+use.length+' worksheet(s) ('+use.join(', ')+'). Updated '+new Date().toLocaleTimeString('en-GB')+'. Token stays in this session only.'}
+function connectSheets(){const client=$('gsClient').value.trim();if(!client){$('gsStatus').textContent='Paste your Google OAuth client ID first — see Setup steps below.';return}
+if(!window.google?.accounts?.oauth2){$('gsStatus').textContent='Google Identity Services is still loading — try again in a few seconds.';return}
+localStorage.setItem('canopsGsClient',client);localStorage.setItem('canopsGsUrl',$('gsUrl').value.trim());
+tokenClient=google.accounts.oauth2.initTokenClient({client_id:client,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',callback:async resp=>{if(resp.error){$('gsStatus').textContent='Google sign-in error: '+resp.error;return}gsToken=resp.access_token;$('gsRefreshBtn').disabled=false;$('gsDisconnect').disabled=false;try{await loadSheets();scheduleRefresh()}catch(e){$('gsStatus').textContent='Error: '+e.message}}});
+tokenClient.requestAccessToken({prompt:'consent'})}
+async function refreshSheets(){if(!gsToken){connectSheets();return}try{await loadSheets()}catch(e){$('gsStatus').textContent='Refresh error: '+e.message+' (token may have expired — Connect again.)'}}
+function scheduleRefresh(){clearInterval(gsTimer);const s=+$('gsRefresh').value;if(s)gsTimer=setInterval(refreshSheets,s*1000)}
+$('gsRefresh').addEventListener('change',scheduleRefresh);
+function disconnectSheets(){if(gsToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(gsToken,()=>{});gsToken=null;clearInterval(gsTimer);$('gsRefreshBtn').disabled=true;$('gsDisconnect').disabled=true;$('gsStatus').textContent='Disconnected. The session token was revoked/discarded; current data remains on screen.'}
+['fSearch','fProject','fSku','fRegion','fMonth','fFrom','fTo','budget'].forEach(id=>$(id).addEventListener('input',render));
+$('gsClient').value=localStorage.getItem('canopsGsClient')||'';$('gsUrl').value=localStorage.getItem('canopsGsUrl')||'';
+load();render();
+</script>
+<script src="../analytics.js" data-site="Canops AI Spend Intelligence" data-accent="#db2777" defer></script>
+</body></html>
