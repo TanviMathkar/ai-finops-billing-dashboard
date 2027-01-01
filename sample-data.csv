@@ -1,0 +1,9 @@
+date,provider,service,resource,cost
+2026-12-01,GCP,GKE,demo-gke,470
+2026-12-01,GCP,Compute Engine,web-vm-1,250
+2026-12-01,GCP,Cloud Storage,app-assets,81
+2026-12-01,Azure,AKS,demo-aks,400
+2026-12-01,Azure,Virtual Machines,idle-vm-demo,180
+2026-12-01,AWS,EC2,demo-ec2,290
+2026-12-01,AWS,S3,demo-bucket,48
+2026-12-15,GCP,Compute Engine,spike-vm-demo,950
