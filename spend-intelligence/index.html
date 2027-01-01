@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Canops AI Spend Intelligence — Tanvi Mathkar</title>
-<meta name="description" content="Canops AI Spend Intelligence: Google Sheets live billing source, spreadsheet import with column mapping, spend dashboard, anomalies, AI recommendations and export.">
+<title>Smart AI Canops Billing Website — Tanvi Mathkar</title>
+<meta name="description" content="Smart AI Canops Billing Website: Google Sheets live billing source, spreadsheet import with column mapping, spend dashboard, anomalies, AI recommendations and export.">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
@@ -25,11 +25,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;borde
 details{margin:12px 0}summary{cursor:pointer;font-weight:800}ol,ul{line-height:1.65}.status{font-weight:700;margin:10px 0}.monthBars{display:flex;align-items:flex-end;gap:18px;height:230px;padding:18px 8px 0}.monthCol{flex:1;text-align:center;font-size:12px}.monthBar{margin:auto;width:min(76px,80%);border-radius:12px 12px 3px 3px;background:linear-gradient(180deg,#f59e0b,#db2777,#4f46e5);min-height:4px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}main{padding:16px}.barRow{grid-template-columns:105px 1fr 80px}}
 </style></head><body><div class="layout">
-<aside><div class="logo">Can<span>ops</span></div><p class="tag">AI Spend Intelligence<br>CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend.</p>
+<aside><div class="logo">Can<span>ops</span></div><p class="tag">Smart AI Canops Billing Website<br>CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend.</p>
 <nav><a href="#overview">📊 Overview</a><a href="#daily">📈 Daily spend</a><a href="#breakdowns">🧩 Projects · SKUs · Regions</a><a href="#insights">🤖 Anomalies &amp; AI recommendations</a><a href="#explorer">🔎 Billing explorer</a><a href="#data">🗂️ Manage billing data</a><a href="../">↩ Canops FinOps Billing Dashboard</a></nav>
 <p class="tag" id="sideDataset">Sample dataset loaded</p></aside>
 <main>
-<section class="hero"><span class="pill">CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend · by Tanvi Mathkar</span><h1>Canops AI Spend Intelligence</h1>
+<section class="hero"><span class="pill">CANOPS — Cloud Analytics, Networking, Operations, Performance &amp; Spend · by Tanvi Mathkar</span><h1>Smart AI Canops Billing Website</h1>
 <p>Connect a live Google Sheets billing workbook, import CSV / Excel / JSON with column mapping, then explore total, monthly and daily spend by project, SKU and region — with anomaly detection, AI-style recommendations and export. No dancing people, just colourful charts.</p>
 <button onclick="document.getElementById('data').scrollIntoView({behavior:'smooth'})">Connect Google Sheets</button><button class="secondary" onclick="restoreSample()">Restore sample data</button></section>
 
@@ -89,8 +89,8 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:800}ol,ul{line-height:1
 <button class="secondary" onclick="restoreSample()">Restore sample dataset</button>
 <button class="amber" onclick="clearData()">Clear saved data</button>
 </section>
-<footer class="muted" style="margin:24px 0">About CANOPS: Cloud Analytics, Networking, Operations, Performance &amp; Spend. Canops AI Spend Intelligence · Original implementation by Tanvi Mathkar · <a href="../">Canops FinOps Billing Dashboard</a></footer>
-</main></div>
+<footer class="muted" style="margin:24px 0">About CANOPS: Cloud Analytics, Networking, Operations, Performance &amp; Spend. Smart AI Canops Billing Website · Original implementation by Tanvi Mathkar · <a href="../">Canops FinOps Billing Dashboard</a></footer>
+</main></div><script>window.onerror=function(m,s,l){var e=document.getElementById('datasetInfo');if(e)e.textContent='Script error: '+m+' line '+l};</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,5 +189,5 @@ function disconnectSheets(){if(gsToken&&window.google?.accounts?.oauth2)google.a
 $('gsClient').value=localStorage.getItem('canopsGsClient')||'';$('gsUrl').value=localStorage.getItem('canopsGsUrl')||'';
 load();render();
 </script>
-<script src="../analytics.js" data-site="Canops AI Spend Intelligence" data-accent="#db2777" defer></script>
+<script src="../analytics.js" data-site="Smart AI Canops Billing Website" data-accent="#db2777" defer></script>
 </body></html>
